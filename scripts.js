@@ -52,14 +52,21 @@ function togglePublications() {
   showingSelected = !showingSelected;
   renderPublications(showingSelected);
 
-  // Update button text
+  // Update button text and accessible state
   const toggleButton = document.getElementById('toggle-publications');
   toggleButton.textContent = showingSelected ? 'Show All' : 'Show Selected';
+  toggleButton.setAttribute('aria-expanded', showingSelected ? 'false' : 'true');
   const toggleHeader = document.getElementById('toggle-header');
   toggleHeader.textContent = showingSelected ? 'Selected Publications' : 'All Publications';
 }
 
-// Render publications based on selection state
+// Pull a 4-digit year out of a venue string like "Nature Physics (2023)"
+function extractYear(venue) {
+  const match = venue && venue.match(/\((\d{4})\)/);
+  return match ? match[1] : null;
+}
+
+// Render publications based on selection state, grouped by year
 function renderPublications(selectedOnly) {
   const publicationsContainer = document.getElementById('publications-container');
   publicationsContainer.innerHTML = '';
@@ -68,7 +75,17 @@ function renderPublications(selectedOnly) {
     allPublications.filter(pub => pub.selected === 1) :
     allPublications;
 
+  let lastYear = null;
   pubsToShow.forEach(publication => {
+    const year = extractYear(publication.venue);
+    if (year && year !== lastYear) {
+      const yearHeader = document.createElement('div');
+      yearHeader.className = 'pub-year-header';
+      yearHeader.textContent = year;
+      publicationsContainer.appendChild(yearHeader);
+      lastYear = year;
+    }
+
     const pubElement = createPublicationElement(publication);
     publicationsContainer.appendChild(pubElement);
   });
@@ -103,10 +120,10 @@ function createPublicationElement(publication) {
   const authors = document.createElement('div');
   authors.className = 'pub-authors';
 
-  // Format authors with highlighting
+  // Format authors, highlighting Giulia Pisegna's own name in the list
   let authorsHTML = '';
   publication.authors.forEach((author, index) => {
-    if (author.includes('Author 3')) { // TODO: Highlight specific author
+    if (author.includes('Pisegna')) {
       authorsHTML += `<span class="highlight-name">${author}</span>`;
     } else {
       authorsHTML += author;
