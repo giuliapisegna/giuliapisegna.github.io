@@ -1,13 +1,44 @@
 :root {
-  --bg-color: #ffffff;
+  --bg-color: #fbfbfa;
   --text-color: #2a2e35;
   --text-secondary: #525866;
   --accent-color: #5a6fb8;     /* muted periwinkle */
   --accent-hover: #4b5fa0;
+  --accent-secondary: #8a6fb8; /* muted violet, used to distinguish talks from news */
   --border-color: #e6e9ef;
   --shadow-color: rgba(0,0,0,0.05);
+  --card-bg: #f4f5fa;
   --animation-offset: 3px;
   --transition-time: 0.3s;
+}
+
+/* Dark mode: follows the OS/browser setting when the page hasn't been
+   given an explicit light/dark override. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg-color: #1b1d23;
+    --text-color: #e4e6ec;
+    --text-secondary: #a3a8b8;
+    --accent-color: #8b9be0;
+    --accent-hover: #a4b2e8;
+    --accent-secondary: #b39ddb;
+    --border-color: #33363f;
+    --shadow-color: rgba(0,0,0,0.35);
+    --card-bg: #23262e;
+  }
+}
+
+/* Explicit dark override (e.g. a theme toggle), wins over the OS setting */
+:root[data-theme="dark"] {
+  --bg-color: #1b1d23;
+  --text-color: #e4e6ec;
+  --text-secondary: #a3a8b8;
+  --accent-color: #8b9be0;
+  --accent-hover: #a4b2e8;
+  --accent-secondary: #b39ddb;
+  --border-color: #33363f;
+  --shadow-color: rgba(0,0,0,0.35);
+  --card-bg: #23262e;
 }
 
 body {
@@ -88,7 +119,7 @@ nav a, .social-links-header a {
 
 nav a:hover, .social-links-header a:hover {
   color: var(--accent-color);
-  background-color: rgba(74, 116, 185, 0.08);
+  background-color: rgba(90, 111, 184, 0.08);
   transform: translateX(var(--animation-offset));
 }
 
@@ -131,6 +162,39 @@ section {
   width: 100%;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  section {
+    animation: none;
+  }
+}
+
+/* Research topic cards */
+.research-topics {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin: 1.25rem 0 0.5rem;
+}
+
+.research-card {
+  background-color: var(--card-bg);
+  border-left: 3px solid var(--accent-color);
+  border-radius: 4px;
+  padding: 1rem 1.25rem;
+}
+
+.research-card h3 {
+  font-size: 1.05rem;
+  font-weight: 500;
+  margin-bottom: 0.4rem;
+  color: var(--accent-color);
+}
+
+.research-card p {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
 /* Publication styles */
 .publications-header {
   display: flex;
@@ -140,7 +204,7 @@ section {
 }
 
 .toggle-publications {
-  background-color: rgba(74, 116, 185, 0.08);
+  background-color: rgba(90, 111, 184, 0.08);
   color: var(--accent-color);
   border: none;
   padding: 0.5rem 1rem;
@@ -153,6 +217,21 @@ section {
 .toggle-publications:hover {
   background-color: var(--accent-color);
   color: white;
+}
+
+.pub-year-header {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin: 1.5rem 0 0.5rem;
+  padding-bottom: 0.3rem;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.pub-year-header:first-child {
+  margin-top: 0;
 }
 
 .publication-item {
@@ -237,13 +316,13 @@ section {
 
 @keyframes pulse {
   0% {
-    box-shadow: 0 0 0 0 rgba(74, 116, 185, 0.4);
+    box-shadow: 0 0 0 0 rgba(90, 111, 184, 0.4);
   }
   70% {
-    box-shadow: 0 0 0 6px rgba(74, 116, 185, 0);
+    box-shadow: 0 0 0 6px rgba(90, 111, 184, 0);
   }
   100% {
-    box-shadow: 0 0 0 0 rgba(74, 116, 185, 0);
+    box-shadow: 0 0 0 0 rgba(90, 111, 184, 0);
   }
 }
 
@@ -259,14 +338,14 @@ section {
   transition: all var(--transition-time) ease;
   padding: 0.2rem 0.5rem;
   border-radius: 4px;
-  background-color: rgba(74, 116, 185, 0.08);
+  background-color: rgba(90, 111, 184, 0.08);
 }
 
 .pub-links a:hover {
   color: #fff;
   background-color: var(--accent-color);
   transform: translateX(3px);
-  box-shadow: 0 2px 5px rgba(74, 116, 185, 0.2);
+  box-shadow: 0 2px 5px rgba(90, 111, 184, 0.2);
 }
 
 /* Awards section */
@@ -313,12 +392,32 @@ section {
 .news-list li {
   margin-bottom: 0.9rem;
   padding-left: 0.9rem;
-  border-left: 2px solid rgba(74, 116, 185, 0.2);
+  border-left: 2px solid rgba(90, 111, 184, 0.2);
   padding-bottom: 0.7rem;
 }
 
 .news-list li:hover {
   border-left-color: var(--accent-color);
+}
+
+.news-icon {
+  margin-right: 0.5rem;
+  color: var(--accent-color);
+  font-size: 0.8rem;
+}
+
+/* Talks reuse the news-list layout but pick up the secondary accent,
+   so the two lists read as related but distinct at a glance. */
+.talks-list li {
+  border-left-color: rgba(138, 111, 184, 0.25);
+}
+
+.talks-list li:hover {
+  border-left-color: var(--accent-secondary);
+}
+
+.talks-list .news-icon {
+  color: var(--accent-secondary);
 }
 
 /* Services and misc */
@@ -349,8 +448,13 @@ a {
   transition: color var(--transition-time) ease;
 }
 
-a:hover {
+a:hover, a:focus-visible {
   color: var(--accent-hover);
+}
+
+a:focus-visible, button:focus-visible {
+  outline: 2px solid var(--accent-color);
+  outline-offset: 2px;
 }
 
 em {
@@ -440,7 +544,8 @@ strong {
     gap: 1rem;
   }
 
-  /* Center social links on mobile */
+  /* Center nav and social links on mobile */
+  nav ul,
   .social-links-header {
     flex-wrap: wrap;
     justify-content: center;
