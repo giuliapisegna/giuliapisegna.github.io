@@ -1,25 +1,26 @@
 // Global variables
 let allPublications = [];
 let showingSelected = true;
- 
+
+
 // Initialize the page
 document.addEventListener('DOMContentLoaded', function() {
   // Load publications data
   loadPublications();
- 
+
   // Initialize animation delays for sections
   const sections = document.querySelectorAll('section');
   sections.forEach((section, index) => {
     section.style.animationDelay = `${index * 0.1}s`;
   });
- 
+
   // Add event listener for toggle button
   const toggleButton = document.getElementById('toggle-publications');
   if (toggleButton) {
     toggleButton.addEventListener('click', togglePublications);
   }
 });
- 
+
 // Load publications from JSON file
 function loadPublications() {
   fetch('publications.json')
@@ -40,18 +41,18 @@ function loadPublications() {
       displayFallbackPublications();
     });
 }
- 
+
 // Fallback if JSON loading fails
 function displayFallbackPublications() {
   const container = document.getElementById('publications-container');
   container.innerHTML = `Error loading publications.`;
 }
- 
+
 // Toggle between showing all or selected publications
 function togglePublications() {
   showingSelected = !showingSelected;
   renderPublications(showingSelected);
- 
+
   // Update button text and accessible state
   const toggleButton = document.getElementById('toggle-publications');
   toggleButton.textContent = showingSelected ? 'Show All' : 'Show Selected';
@@ -59,22 +60,22 @@ function togglePublications() {
   const toggleHeader = document.getElementById('toggle-header');
   toggleHeader.textContent = showingSelected ? 'Selected Publications' : 'All Publications';
 }
- 
+
 // Pull a 4-digit year out of a venue string like "Nature Physics (2023)"
 function extractYear(venue) {
   const match = venue && venue.match(/\((\d{4})\)/);
   return match ? match[1] : null;
 }
- 
+
 // Render publications based on selection state, grouped by year
 function renderPublications(selectedOnly) {
   const publicationsContainer = document.getElementById('publications-container');
   publicationsContainer.innerHTML = '';
- 
+
   const pubsToShow = selectedOnly ?
     allPublications.filter(pub => pub.selected === 1) :
     allPublications;
- 
+
   let lastYear = null;
   pubsToShow.forEach(publication => {
     const year = extractYear(publication.venue);
@@ -85,41 +86,41 @@ function renderPublications(selectedOnly) {
       publicationsContainer.appendChild(yearHeader);
       lastYear = year;
     }
- 
+
     const pubElement = createPublicationElement(publication);
     publicationsContainer.appendChild(pubElement);
   });
 }
- 
+
 // Create HTML element for a publication
 function createPublicationElement(publication) {
   const pubItem = document.createElement('div');
   pubItem.className = 'publication-item';
- 
+
   // Create thumbnail
   const thumbnail = document.createElement('div');
   thumbnail.className = 'pub-thumbnail';
   thumbnail.onclick = () => openModal(publication.thumbnail);
- 
+
   const thumbnailImg = document.createElement('img');
   thumbnailImg.src = publication.thumbnail;
   thumbnailImg.alt = `${publication.title} thumbnail`;
   thumbnail.appendChild(thumbnailImg);
- 
+
   // Create content container
   const content = document.createElement('div');
   content.className = 'pub-content';
- 
+
   // Add title
   const title = document.createElement('div');
   title.className = 'pub-title';
   title.textContent = publication.title;
   content.appendChild(title);
- 
+
   // Add authors with highlight
   const authors = document.createElement('div');
   authors.className = 'pub-authors';
- 
+
   // Format authors, highlighting Giulia Pisegna's own name in the list
   let authorsHTML = '';
   publication.authors.forEach((author, index) => {
@@ -128,24 +129,24 @@ function createPublicationElement(publication) {
     } else {
       authorsHTML += author;
     }
- 
+
     if (index < publication.authors.length - 1) {
       authorsHTML += ', ';
     }
   });
- 
+
   authors.innerHTML = authorsHTML;
   content.appendChild(authors);
- 
+
   // Add venue with award if present
   const venueContainer = document.createElement('div');
   venueContainer.className = 'pub-venue-container';
- 
+
   const venue = document.createElement('div');
   venue.className = 'pub-venue';
   venue.textContent = publication.venue;
   venueContainer.appendChild(venue);
- 
+
   // Add award if it exists
   if (publication.award && publication.award.length > 0) {
     const award = document.createElement('div');
@@ -153,45 +154,45 @@ function createPublicationElement(publication) {
     award.textContent = publication.award;
     venueContainer.appendChild(award);
   }
- 
+
   content.appendChild(venueContainer);
- 
+
   // Add links if they exist
   if (publication.links) {
     const links = document.createElement('div');
     links.className = 'pub-links';
- 
+
     if (publication.links.pdf) {
       const pdfLink = document.createElement('a');
       pdfLink.href = publication.links.pdf;
       pdfLink.textContent = '[PDF]';
       links.appendChild(pdfLink);
     }
- 
+
     if (publication.links.code) {
       const codeLink = document.createElement('a');
       codeLink.href = publication.links.code;
       codeLink.textContent = '[Code]';
       links.appendChild(codeLink);
     }
- 
+
     if (publication.links.project) {
       const projectLink = document.createElement('a');
       projectLink.href = publication.links.project;
       projectLink.textContent = '[Project Page]';
       links.appendChild(projectLink);
     }
- 
+
     content.appendChild(links);
   }
- 
+
   // Assemble the publication item
   pubItem.appendChild(thumbnail);
   pubItem.appendChild(content);
- 
+
   return pubItem;
 }
- 
+
 // Modal functionality for viewing original images
 function openModal(imageSrc) {
   const modal = document.getElementById('imageModal');
@@ -202,7 +203,7 @@ function openModal(imageSrc) {
   }, 10);
   modalImg.src = imageSrc;
 }
- 
+
 function closeModal() {
   const modal = document.getElementById('imageModal');
   modal.classList.remove('show');
@@ -210,7 +211,7 @@ function closeModal() {
     modal.style.display = "none";
   }, 300);
 }
- 
+
 // Close modal when clicking outside the image
 window.onclick = function(event) {
   const modal = document.getElementById('imageModal');
