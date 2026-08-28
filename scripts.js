@@ -92,12 +92,6 @@ function renderPublications(selectedOnly) {
   });
 }
 
-    const pubElement = createPublicationElement(publication);
-    publicationsContainer.appendChild(pubElement);
-  });
-}
-
-
 // Create HTML element for a publication
 function createPublicationElement(publication) {
   const pubItem = document.createElement('div');
