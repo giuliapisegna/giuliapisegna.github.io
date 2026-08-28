@@ -2,7 +2,6 @@
 let allPublications = [];
 let showingSelected = true;
 
-
 // Initialize the page
 document.addEventListener('DOMContentLoaded', function() {
   // Load publications data
@@ -72,9 +71,10 @@ function renderPublications(selectedOnly) {
   const publicationsContainer = document.getElementById('publications-container');
   publicationsContainer.innerHTML = '';
 
-  const pubsToShow = selectedOnly ?
+  const pubsToShow = (selectedOnly ?
     allPublications.filter(pub => pub.selected === 1) :
-    allPublications;
+    allPublications.slice()
+  ).sort((a, b) => (Number(extractYear(b.venue)) || 0) - (Number(extractYear(a.venue)) || 0));
 
   let lastYear = null;
   pubsToShow.forEach(publication => {
@@ -91,6 +91,12 @@ function renderPublications(selectedOnly) {
     publicationsContainer.appendChild(pubElement);
   });
 }
+
+    const pubElement = createPublicationElement(publication);
+    publicationsContainer.appendChild(pubElement);
+  });
+}
+
 
 // Create HTML element for a publication
 function createPublicationElement(publication) {
