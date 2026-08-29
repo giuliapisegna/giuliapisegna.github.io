@@ -1,6 +1,35 @@
 {
   "publications": [
     {
+      "title": "Scaling behavior in non-reciprocal and odd conserved dynamics near criticality",
+      "authors": [
+        "M. Johnsrud,"
+        "G. Pisegna",
+        "R. Golestanian"
+      ],
+      "venue": "arXiv preprint arXiv:2608.05027 (2026)",
+      "thumbnail": "images/thumbs/rgnr.jpg",
+      "selected": 1,
+      "award": "",
+      "links": {
+        "pdf": "https://arxiv.org/pdf/2608.05027"
+      }
+    },
+    {
+      "title": "Spinning mixtures: nonreciprocity transfers chirality across scales in scalar densities",
+      "authors": [
+        "G. Pisegna",
+        "S. Saha"
+      ],
+      "venue": "arXiv preprint arXiv:2509.07630 (2025)",
+      "thumbnail": "images/thumbs/chiralps.jpg",
+      "selected": 1,
+      "award": "",
+      "links": {
+        "pdf": "https://arxiv.org/abs/2509.07630"
+      }
+    },
+    {
       "title": "Nonreciprocal mixtures in suspension: the role of hydrodynamic interactions",
       "authors": [
         "G. Pisegna",
