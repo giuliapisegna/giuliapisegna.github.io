@@ -2,7 +2,6 @@
 let allPublications = [];
 let showingSelected = true;
 
-
 // Initialize the page
 document.addEventListener('DOMContentLoaded', function() {
   // Load publications data
