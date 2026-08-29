@@ -70,10 +70,11 @@ function extractYear(venue) {
 function renderPublications(selectedOnly) {
   const publicationsContainer = document.getElementById('publications-container');
   publicationsContainer.innerHTML = '';
-
-  const pubsToShow = selectedOnly ?
+  
+  const pubsToShow = (selectedOnly ?
     allPublications.filter(pub => pub.selected === 1) :
-    allPublications;
+    allPublications.slice()
+  ).sort((a, b) => (Number(extractYear(b.venue)) || 0) - (Number(extractYear(a.venue)) || 0));
 
   let lastYear = null;
   pubsToShow.forEach(publication => {
