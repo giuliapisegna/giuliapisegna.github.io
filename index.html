@@ -3,34 +3,50 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Giulia Pisegna</title>
     <meta name="description" content="Giulia Pisegna — theoretical physicist working on non-equilibrium statistical physics, active matter, and the collective behavior of living systems.">
-    <meta name="keywords" content="Statistical Physics, Research, Active Matter, Field-Theory">
+    <meta name="keywords" content="Statistical Physics, Active Matter, Field Theory, Nonreciprocity, Chirality, Collective Behavior">
     <meta name="author" content="Giulia Pisegna">
-    <meta property="og:title" content="Giulia Pisegna — Postdoctoral Researcher">
-    <meta property="og:description" content="Research in non-equilibrium statistical physics and related fields.">
+    <meta property="og:title" content="Giulia Pisegna — Theoretical Physicist">
+    <meta property="og:description" content="Research in non-equilibrium statistical physics, active matter and the collective behavior of living systems.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://giuliapisegna.github.io">
-    <title>Giulia Pisegna</title>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Merriweather:wght@300;400;500;600&display=swap">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+    <meta property="og:image" content="https://giuliapisegna.github.io/images/profile.jpg">
+    <meta name="theme-color" content="#fbfbfa" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#1b1d23" media="(prefers-color-scheme: dark)">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Merriweather:wght@300;400;500;600&family=Inter:wght@400;500;600&display=swap">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
     <link rel="stylesheet" href="styles.css">
+    <script>
+      // Apply a saved light/dark choice before the page paints, to avoid a flash.
+      try {
+        var t = localStorage.getItem('theme');
+        if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    </script>
 </head>
 <body id="top">
+    <a class="skip-link" href="#main">Skip to content</a>
+
     <header>
         <div class="header-content">
             <h1>Giulia Pisegna</h1>
-            <p>Independent Postdoctoral Researcher</p>
+            <p class="subtitle">Theoretical physicist · Independent Postdoctoral Researcher</p>
+            <p class="affiliation"><i class="fa-solid fa-location-dot" aria-hidden="true"></i>Laboratoire Matière et Systèmes Complexes, Université Paris Cité</p>
             <div class="social-links-header">
-                <a href="https://scholar.google.it/citations?user=sHW6Z_UAAAAJ&hl=it"><i class="fas fa-graduation-cap"></i>Google Scholar</a>
-                <a href="mailto:giulia.pisegna@ds.mpg.de"><i class="fas fa-envelope"></i>Email</a>
+                <a href="https://scholar.google.it/citations?user=sHW6Z_UAAAAJ&amp;hl=it" target="_blank" rel="noopener"><i class="fa-solid fa-graduation-cap" aria-hidden="true"></i>Google Scholar</a>
+                <a href="mailto:giulia.pisegna@ds.mpg.de"><i class="fa-solid fa-envelope" aria-hidden="true"></i>Email</a>
+                <a href="cv/GPisegna_cv.pdf" target="_blank" rel="noopener"><i class="fa-solid fa-file-lines" aria-hidden="true"></i>CV</a>
             </div>
         </div>
         <div class="header-image">
-            <img src="images/profile.jpg" alt="Profile Photo">
+            <img src="images/profile.jpg" alt="Portrait of Giulia Pisegna" width="140" height="140">
         </div>
     </header>
 
-    <nav>
+    <nav aria-label="Sections">
         <ul>
             <li><a href="#about">About</a></li>
             <li><a href="#research">Research</a></li>
@@ -39,23 +55,26 @@
             <li><a href="#publications">Publications</a></li>
             <li><a href="#miscellaneous">Misc</a></li>
         </ul>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch between light and dark mode">
+            <i class="fa-solid fa-moon" aria-hidden="true"></i>
+        </button>
     </nav>
-    <main>
-        <section id="about">
-            <p>I am a theoretical physicist studying collective properties of non-equilibrium and living systems</a>.</p>
-              <p>
-                I currently work as a Independent Postdoctoral Researcher at the Laboratoire Matière et Systèmes Complexes (MSC) of Université Paris Cité, with the Walter Benjamin Fellowship of DFG, in Paris, France.
-                <p> More details on my
-              <a href="cv/GPisegna_cv.pdf" target="_blank" rel="noopener">
-                CV (PDF).
-              </a>
 
+    <main id="main">
+        <section id="about">
+            <h2 class="visually-hidden">About</h2>
+            <p>I am a theoretical physicist studying the collective properties of non-equilibrium and living systems.</p>
+            <p>
+                I currently work as an Independent Postdoctoral Researcher at the Laboratoire Matière et Systèmes Complexes (MSC)
+                of Université Paris Cité, in Paris, France, supported by a Walter Benjamin Fellowship of the DFG.
+            </p>
+            <p>More details are in my <a href="cv/GPisegna_cv.pdf" target="_blank" rel="noopener">CV (PDF)</a>.</p>
         </section>
 
         <section id="research">
             <h2>Research</h2>
 
-            <p><strong>How do living systems self-organize and achieve robust collective behavior?</strong></p>
+            <p class="research-question">How do living systems self-organize and achieve robust collective behavior?</p>
             <p>
                 In my research I explore universal physical mechanisms by which local interactions drive emergent
                 collective phenomena in living matter. For this, I use statistical field theory, agent-based
@@ -84,29 +103,35 @@
 
         <section id="news">
             <h2>News</h2>
-            <div class="news-container">
-                <ul class="news-list">
-                  <li><i class="fas fa-star news-icon" aria-hidden="true"></i>08/2025: New preprint out! In <a href="https://arxiv.org/abs/2608.05027" target="_blank" rel="noopener">Scaling behavior in non-reciprocal
-                    and odd conserved dynamics near criticality</a>, we unveil the universality class of conserved nonreciprocal field theories with a challenging RG calculation at two loops!</li>
-                    <li><i class="fas fa-star news-icon" aria-hidden="true"></i>08/2025: Awarded StratEx Université Paris Cité funding MSCA Seal of Excellence 2026.</li>
-                    <li><i class="fas fa-star news-icon" aria-hidden="true"></i>02/2026: Awarded Walter Benjamin Programme Fellowship, DFG.</li>
-                    <li><i class="fas fa-star news-icon" aria-hidden="true"></i>02/2026: Awarded Seal of Excellence for the Marie Skłodowska-Curie PF, score: 96.4/100</li>
-                </ul>
-            </div>
+            <ul class="news-list">
+                <li>
+                    <span class="news-date">12/2026</span>
+                    <span>Our paper <a href="https://doi.org/10.1016/j.newton.2026.100761" target="_blank" rel="noopener">Nonreciprocity transfers chirality across scales in scalar mixtures</a>, with S. Saha, is out in <em>Newton</em> (Cell Press), open access!</span>
+                </li>
+                <li>
+                    <span class="news-date">08/2026</span>
+                    <span>New preprint! In <a href="https://arxiv.org/abs/2608.05027" target="_blank" rel="noopener">Scaling behavior in non-reciprocal and odd conserved dynamics near criticality</a>, we unveil the universality class of conserved nonreciprocal field theories with a challenging two-loop RG calculation.</span>
+                </li>
+                <li>
+                    <span class="news-date">08/2026</span>
+                    <span>Awarded StratEx Université Paris Cité funding (MSCA Seal of Excellence 2026).</span>
+                </li>
+            </ul>
         </section>
 
         <section id="talks">
-            <h2>Next Talks</h2>
-            <div class="news-container">
-                <ul class="news-list talks-list">
-                    <li><i class="fas fa-calendar-alt news-icon" aria-hidden="true"></i>07/09/2026: Women in Nonequilibrium Statistical Physics, Leuven, NL.</li>
-                    <li><i class="fas fa-calendar-alt news-icon" aria-hidden="true"></i>22/09/2026: 50 years of Doi-Peliti field theory: applications to critical phenomena, condensed matter physics and active matter, Cambridge, UK.</li>
-                </ul>
-            </div>
+            <h2>Recent Talks</h2>
+            <ul class="news-list talks-list">
+                <li>
+                    <span class="news-date">09/2026</span>
+                    <span><em>50 years of Doi-Peliti field theory: applications to critical phenomena, condensed matter physics and active matter</em>, Cambridge, UK.</span>
+                </li>
+                <li>
+                    <span class="news-date">09/2026</span>
+                    <span><em>Women in Nonequilibrium Statistical Physics</em>, Leuven, Belgium.</span>
+                </li>
+            </ul>
         </section>
-
-
-  </section>
 
         <section id="publications">
             <div class="publications-header">
@@ -116,24 +141,25 @@
             <div id="publications-container">
                 <!-- Publications will be dynamically loaded here -->
             </div>
+            <p class="scholar-note">Full list on <a href="https://scholar.google.it/citations?user=sHW6Z_UAAAAJ&amp;hl=it" target="_blank" rel="noopener">Google Scholar</a>.</p>
         </section>
 
         <section id="miscellaneous">
             <h2>Miscellaneous</h2>
             <div class="misc-item">
-                <p>Co-organizer of the conference <a href="https://intcha26.sciencesconf.org">Interdisciplinary Challenges in the physics of complexity and life 2026</a>, Cargèse (FR).</p>
+                <p>Co-organizer of the conference <a href="https://assemblinglife.sciencesconf.org" target="_blank" rel="noopener">Assembling Life: Synthetic Cells, Dynamic Matter & Multicellularity 2027</a>, Cargèse, France.</p>
             </div>
         </section>
     </main>
 
-
     <footer>
-        <p>Last updated: Aug 2026. Design and source code from <a href="https://cs.stanford.edu/~yuhuiz/"> Y.Zhang's repository</a>.</p>
+        <p>Last updated: December 2026. Design adapted from <a href="https://cs.stanford.edu/~yuhuiz/" target="_blank" rel="noopener">Y. Zhang's website</a>.</p>
+        <p><a href="#top">Back to top <i class="fa-solid fa-arrow-up" aria-hidden="true"></i></a></p>
     </footer>
 
-    <div id="imageModal" class="modal">
-        <span class="modal-close" onclick="closeModal()">&times;</span>
-        <img class="modal-content" id="modalImage">
+    <div id="imageModal" class="modal" role="dialog" aria-modal="true" aria-label="Enlarged figure">
+        <button class="modal-close" type="button" aria-label="Close">&times;</button>
+        <img class="modal-content" id="modalImage" alt="">
     </div>
     <script src="scripts.js"></script>
 </body>
