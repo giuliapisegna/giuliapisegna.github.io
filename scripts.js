@@ -1,63 +1,60 @@
-// Global variables
+// Global state
 let allPublications = [];
 let showingSelected = true;
 
-// Initialize the page
-document.addEventListener('DOMContentLoaded', function() {
-  // Load publications data
+// Labels for the link types a publication can have in publications.json
+const LINK_LABELS = {
+  paper: 'Paper',
+  arxiv: 'arXiv',
+  pdf: 'PDF',
+  code: 'Code',
+  project: 'Project page',
+  video: 'Video'
+};
+
+document.addEventListener('DOMContentLoaded', () => {
   loadPublications();
 
-  // Initialize animation delays for sections
-  const sections = document.querySelectorAll('section');
-  sections.forEach((section, index) => {
-    section.style.animationDelay = `${index * 0.1}s`;
+  // Staggered fade-in for sections
+  document.querySelectorAll('section').forEach((section, index) => {
+    section.style.animationDelay = `${index * 0.08}s`;
   });
 
-  // Add event listener for toggle button
   const toggleButton = document.getElementById('toggle-publications');
-  if (toggleButton) {
-    toggleButton.addEventListener('click', togglePublications);
-  }
+  if (toggleButton) toggleButton.addEventListener('click', togglePublications);
+
+  setupThemeToggle();
+  setupModal();
 });
 
-// Load publications from JSON file
+/* ---------- Publications ---------- */
+
 function loadPublications() {
   fetch('publications.json')
     .then(response => {
-      if (!response.ok) {
-        throw new Error(`Network response was not ok: ${response.status}`);
-      }
+      if (!response.ok) throw new Error(`Network response was not ok: ${response.status}`);
       return response.json();
     })
     .then(data => {
-      console.log("Publications loaded successfully:", data);
-      allPublications = data.publications;
+      allPublications = data.publications || [];
       renderPublications(true);
     })
     .catch(error => {
       console.error('Error loading publications:', error);
-      // Create fallback publications display if JSON loading fails
-      displayFallbackPublications();
+      document.getElementById('publications-container').textContent =
+        'Publications could not be loaded. Please see Google Scholar below.';
     });
 }
 
-// Fallback if JSON loading fails
-function displayFallbackPublications() {
-  const container = document.getElementById('publications-container');
-  container.innerHTML = `Error loading publications.`;
-}
-
-// Toggle between showing all or selected publications
 function togglePublications() {
   showingSelected = !showingSelected;
   renderPublications(showingSelected);
 
-  // Update button text and accessible state
   const toggleButton = document.getElementById('toggle-publications');
-  toggleButton.textContent = showingSelected ? 'Show All' : 'Show Selected';
+  toggleButton.textContent = showingSelected ? 'Show all' : 'Show selected';
   toggleButton.setAttribute('aria-expanded', showingSelected ? 'false' : 'true');
-  const toggleHeader = document.getElementById('toggle-header');
-  toggleHeader.textContent = showingSelected ? 'Selected Publications' : 'All Publications';
+  document.getElementById('toggle-header').textContent =
+    showingSelected ? 'Selected Publications' : 'All Publications';
 }
 
 // Pull a 4-digit year out of a venue string like "Nature Physics (2023)"
@@ -66,156 +63,176 @@ function extractYear(venue) {
   return match ? match[1] : null;
 }
 
-// Render publications based on selection state, grouped by year
 function renderPublications(selectedOnly) {
-  const publicationsContainer = document.getElementById('publications-container');
-  publicationsContainer.innerHTML = '';
-  
-  const pubsToShow = (selectedOnly ?
-    allPublications.filter(pub => pub.selected === 1) :
-    allPublications.slice()
+  const container = document.getElementById('publications-container');
+  container.innerHTML = '';
+
+  const pubs = (selectedOnly
+    ? allPublications.filter(pub => pub.selected === 1)
+    : allPublications.slice()
   ).sort((a, b) => (Number(extractYear(b.venue)) || 0) - (Number(extractYear(a.venue)) || 0));
 
   let lastYear = null;
-  pubsToShow.forEach(publication => {
-    const year = extractYear(publication.venue);
+  pubs.forEach(pub => {
+    const year = extractYear(pub.venue);
     if (year && year !== lastYear) {
       const yearHeader = document.createElement('div');
       yearHeader.className = 'pub-year-header';
       yearHeader.textContent = year;
-      publicationsContainer.appendChild(yearHeader);
+      container.appendChild(yearHeader);
       lastYear = year;
     }
-
-    const pubElement = createPublicationElement(publication);
-    publicationsContainer.appendChild(pubElement);
+    container.appendChild(createPublicationElement(pub));
   });
 }
 
-// Create HTML element for a publication
-function createPublicationElement(publication) {
-  const pubItem = document.createElement('div');
-  pubItem.className = 'publication-item';
+function createPublicationElement(pub) {
+  const item = document.createElement('article');
+  item.className = 'publication-item';
 
-  // Create thumbnail
-  const thumbnail = document.createElement('div');
-  thumbnail.className = 'pub-thumbnail';
-  thumbnail.onclick = () => openModal(publication.thumbnail);
+  // Thumbnail: a real button, so it works with the keyboard too
+  if (pub.thumbnail) {
+    const thumb = document.createElement('button');
+    thumb.type = 'button';
+    thumb.className = 'pub-thumbnail';
+    thumb.setAttribute('aria-label', `Enlarge figure: ${pub.title}`);
+    thumb.addEventListener('click', () => openModal(pub.thumbnail, pub.title));
 
-  const thumbnailImg = document.createElement('img');
-  thumbnailImg.src = publication.thumbnail;
-  thumbnailImg.alt = `${publication.title} thumbnail`;
-  thumbnail.appendChild(thumbnailImg);
+    const img = document.createElement('img');
+    img.src = pub.thumbnail;
+    img.alt = '';
+    img.loading = 'lazy';
+    thumb.appendChild(img);
+    item.appendChild(thumb);
+  }
 
-  // Create content container
   const content = document.createElement('div');
   content.className = 'pub-content';
 
-  // Add title
-  const title = document.createElement('div');
+  // Title (linked to the paper when there is a link)
+  const title = document.createElement('h3');
   title.className = 'pub-title';
-  title.textContent = publication.title;
+  const mainLink = pub.links && (pub.links.paper || pub.links.arxiv || pub.links.pdf);
+  if (mainLink) {
+    const a = document.createElement('a');
+    a.href = mainLink;
+    a.target = '_blank';
+    a.rel = 'noopener';
+    a.textContent = pub.title;
+    title.appendChild(a);
+  } else {
+    title.textContent = pub.title;
+  }
   content.appendChild(title);
 
-  // Add authors with highlight
+  // Authors, with my own name highlighted
   const authors = document.createElement('div');
   authors.className = 'pub-authors';
-
-  // Format authors, highlighting Giulia Pisegna's own name in the list
-  let authorsHTML = '';
-  publication.authors.forEach((author, index) => {
+  pub.authors.forEach((author, index) => {
     if (author.includes('Pisegna')) {
-      authorsHTML += `<span class="highlight-name">${author}</span>`;
+      const span = document.createElement('span');
+      span.className = 'highlight-name';
+      span.textContent = author;
+      authors.appendChild(span);
     } else {
-      authorsHTML += author;
+      authors.appendChild(document.createTextNode(author));
     }
-
-    if (index < publication.authors.length - 1) {
-      authorsHTML += ', ';
-    }
+    if (index < pub.authors.length - 1) authors.appendChild(document.createTextNode(', '));
   });
-
-  authors.innerHTML = authorsHTML;
   content.appendChild(authors);
 
-  // Add venue with award if present
+  // Venue and optional badge
   const venueContainer = document.createElement('div');
   venueContainer.className = 'pub-venue-container';
-
   const venue = document.createElement('div');
   venue.className = 'pub-venue';
-  venue.textContent = publication.venue;
+  venue.textContent = pub.venue;
   venueContainer.appendChild(venue);
-
-  // Add award if it exists
-  if (publication.award && publication.award.length > 0) {
-    const award = document.createElement('div');
+  if (pub.award) {
+    const award = document.createElement('span');
     award.className = 'pub-award';
-    award.textContent = publication.award;
+    award.textContent = pub.award;
     venueContainer.appendChild(award);
   }
-
   content.appendChild(venueContainer);
 
-  // Add links if they exist
-  if (publication.links) {
+  // Link buttons
+  if (pub.links && Object.keys(pub.links).length) {
     const links = document.createElement('div');
     links.className = 'pub-links';
-
-    if (publication.links.pdf) {
-      const pdfLink = document.createElement('a');
-      pdfLink.href = publication.links.pdf;
-      pdfLink.textContent = '[PDF]';
-      links.appendChild(pdfLink);
-    }
-
-    if (publication.links.code) {
-      const codeLink = document.createElement('a');
-      codeLink.href = publication.links.code;
-      codeLink.textContent = '[Code]';
-      links.appendChild(codeLink);
-    }
-
-    if (publication.links.project) {
-      const projectLink = document.createElement('a');
-      projectLink.href = publication.links.project;
-      projectLink.textContent = '[Project Page]';
-      links.appendChild(projectLink);
-    }
-
+    Object.entries(pub.links).forEach(([type, url]) => {
+      if (!url) return;
+      const a = document.createElement('a');
+      a.href = url;
+      a.target = '_blank';
+      a.rel = 'noopener';
+      a.textContent = LINK_LABELS[type] || type;
+      links.appendChild(a);
+    });
     content.appendChild(links);
   }
 
-  // Assemble the publication item
-  pubItem.appendChild(thumbnail);
-  pubItem.appendChild(content);
-
-  return pubItem;
+  item.appendChild(content);
+  return item;
 }
 
-// Modal functionality for viewing original images
-function openModal(imageSrc) {
+/* ---------- Image modal ---------- */
+
+let lastFocused = null;
+
+function setupModal() {
+  const modal = document.getElementById('imageModal');
+  modal.querySelector('.modal-close').addEventListener('click', closeModal);
+  modal.addEventListener('click', event => {
+    if (event.target === modal) closeModal();
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && modal.classList.contains('show')) closeModal();
+  });
+}
+
+function openModal(imageSrc, caption) {
   const modal = document.getElementById('imageModal');
   const modalImg = document.getElementById('modalImage');
-  modal.style.display = "block";
-  setTimeout(() => {
-    modal.classList.add('show');
-  }, 10);
+  lastFocused = document.activeElement;
   modalImg.src = imageSrc;
+  modalImg.alt = caption ? `Figure: ${caption}` : '';
+  modal.style.display = 'flex';
+  requestAnimationFrame(() => modal.classList.add('show'));
+  modal.querySelector('.modal-close').focus();
 }
 
 function closeModal() {
   const modal = document.getElementById('imageModal');
   modal.classList.remove('show');
-  setTimeout(() => {
-    modal.style.display = "none";
-  }, 300);
+  setTimeout(() => { modal.style.display = 'none'; }, 300);
+  if (lastFocused) lastFocused.focus();
 }
 
-// Close modal when clicking outside the image
-window.onclick = function(event) {
-  const modal = document.getElementById('imageModal');
-  if (event.target == modal) {
-    closeModal();
-  }
+/* ---------- Light / dark toggle ---------- */
+
+function setupThemeToggle() {
+  const button = document.getElementById('theme-toggle');
+  if (!button) return;
+  const root = document.documentElement;
+  const media = window.matchMedia('(prefers-color-scheme: dark)');
+
+  const currentTheme = () =>
+    root.getAttribute('data-theme') || (media.matches ? 'dark' : 'light');
+
+  const updateIcon = () => {
+    const dark = currentTheme() === 'dark';
+    button.innerHTML = `<i class="fa-solid ${dark ? 'fa-sun' : 'fa-moon'}" aria-hidden="true"></i>`;
+    button.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
+  };
+
+  button.addEventListener('click', () => {
+    const next = currentTheme() === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    try { localStorage.setItem('theme', next); } catch (e) {}
+    updateIcon();
+  });
+
+  if (media.addEventListener) media.addEventListener('change', updateIcon);
+  updateIcon();
 }
